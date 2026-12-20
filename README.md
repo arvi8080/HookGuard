@@ -138,6 +138,7 @@ HookGuard is designed to help users observe delivery outcomes, investigate attem
 ### Existing Development Dependencies
 
 Backend dependencies include `bcrypt`, `dotenv`, `express`, `jsonwebtoken`, `mongoose`, and `supertest`.
+The backend also uses `cors`, `helmet`, and `express-rate-limit` for origin policy, HTTP security headers, and API throttling.
 
 Frontend dependencies include `axios`, `lucide-react`, `react`, `react-dom`, `react-router-dom`, `recharts`, Tailwind CSS, Vite, Vitest, Testing Library, and jsdom.
 
@@ -391,7 +392,7 @@ VITE_API_URL=/api
 BACKEND_PROXY_URL=http://127.0.0.1:5000
 ```
 
-The backend does not currently configure CORS middleware. Keep the frontend and backend same-origin through the Vite proxy for local development.
+For separate frontend/backend origins, set `CORS_ORIGIN` to a comma-separated origin allowlist such as `https://app.example.com,https://admin.example.com`. Leaving `CORS_ORIGIN` empty keeps cross-origin browser access disabled.
 
 ---
 
@@ -405,6 +406,7 @@ The backend does not currently configure CORS middleware. Keep the frontend and 
 | `MONGO_URI` | `mongodb://127.0.0.1:27017/hookguard` | MongoDB connection URI |
 | `JWT_SECRET` | `replace-with-a-random-secret-at-least-32-bytes-long` | HS256 JWT signing secret; minimum 32 bytes |
 | `JWT_EXPIRES_IN` | `1h` | Positive JWT duration such as `30m`, `1h`, or `1d` |
+| `CORS_ORIGIN` | *(empty)* | Optional comma-separated allowed browser origins; leave empty for same-origin only |
 | `WEBHOOK_MAX_ATTEMPTS` | `5` | Maximum attempts per delivery, from 1 to 10 |
 | `WEBHOOK_RETRY_BASE_DELAY_MS` | `1000` | Base exponential-backoff delay |
 | `WEBHOOK_RETRY_MAX_DELAY_MS` | `300000` | Maximum retry delay |
@@ -817,6 +819,14 @@ These mechanisms reduce duplicate or overlapping attempts, but exactly-once deli
 - API resource queries include the authenticated `userId`.
 - Endpoint IDs, event IDs, and delivery UUID/MongoDB IDs are validated before lookup.
 
+### CORS, Security Headers, and Rate Limiting
+
+- The backend uses Helmet for standard HTTP security headers.
+- `CORS_ORIGIN` optionally defines a comma-separated origin allowlist. Same-origin requests remain allowed without it.
+- Authentication routes are limited to 100 requests per 15-minute window per client IP.
+- Webhook endpoint, event, and delivery routes are limited to 300 requests per 15-minute window per client IP.
+- Limit responses use the project JSON error shape with `RATE_LIMIT_EXCEEDED`.
+
 ### Frontend Token Storage
 
 The frontend stores the JWT only in an in-memory variable. It does not use local storage or session storage. This avoids persistent token storage but:
@@ -880,6 +890,7 @@ The backend package uses `node --test`. The suite currently contains tests in:
 - `backend/test/webhookEvent.test.js`
 - `backend/test/webhookDelivery.test.js`
 - `backend/test/webhookRetryHistory.test.js`
+- `backend/test/securityHeaders.test.js`
 
 Backend test areas include:
 
@@ -893,11 +904,14 @@ Backend test areas include:
 - Concurrent claim prevention and worker-crash recovery.
 - Delivery history pagination, filters, sanitization, and cross-user access.
 - Legacy delivery migration.
+- Security headers, CORS origin allowlisting, and authentication rate limiting.
 
 Verified by a rerun on 2026-12-20:
 
-- **29 backend tests passed**
+- **34 backend tests passed**
 - **0 backend tests failed**
+
+An additional live integration check was performed through the running Vite proxy and backend with MongoDB. It verified registration, login, endpoint creation/update/enable/disable/delete, event creation, unauthorized access, delivery trigger, delivery history, and delivery failure through SSRF protection. It did not claim public endpoint success or external webhook delivery.
 
 ### Frontend Test Command
 
@@ -948,7 +962,7 @@ Do not present placeholder text as an exact conversation. Replace the `<PLACEHOL
 ### Current Limitations
 
 - Event creation does not automatically deliver the event; the user or API caller must trigger delivery.
-- The backend has no CORS middleware. The Vite proxy is the intended local integration path.
+- Direct cross-origin browser use requires `CORS_ORIGIN` to be configured; same-origin Vite proxy use is the intended local integration path.
 - The frontend stores the JWT in memory. It cannot restore login after refresh and has no cookie or refresh-token flow.
 - Registration does not issue a JWT.
 - The dashboard chart is derived only from the latest 100 delivery records; it is not a server-side analytics aggregation.

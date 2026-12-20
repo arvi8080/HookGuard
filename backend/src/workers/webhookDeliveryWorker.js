@@ -6,9 +6,11 @@ const {
 function startWebhookDeliveryWorker() {
   const retryConfig = getRetryConfig();
   let polling = false;
+  let stopRequested = false;
+  let timer;
 
   async function poll() {
-    if (polling) {
+    if (polling || stopRequested) {
       return;
     }
 
@@ -22,11 +24,17 @@ function startWebhookDeliveryWorker() {
     }
   }
 
-  const timer = setInterval(poll, retryConfig.pollIntervalMs);
+  timer = setInterval(poll, retryConfig.pollIntervalMs);
   timer.unref();
   poll();
 
-  return () => clearInterval(timer);
+  return async () => {
+    stopRequested = true;
+    clearInterval(timer);
+    while (polling) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+  };
 }
 
 module.exports = { startWebhookDeliveryWorker };
