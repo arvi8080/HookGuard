@@ -21,7 +21,7 @@ The repository includes a React/Vite frontend and an Express/MongoDB backend. Th
 - [Testing](#testing)
 - [AI-Assisted Development — Frigga CodeZero](#ai-assisted-development--frigga-codezero)
 - [Limitations and Future Improvements](#limitations-and-future-improvements)
-- [Screenshots and Demo](#screenshots-and-demo)
+- [Application Screenshots](#application-screenshots)
 - [Author](#author)
 
 ---
@@ -994,19 +994,79 @@ Do not present placeholder text as an exact conversation. Replace the `<PLACEHOL
 
 ---
 
-## Screenshots and Demo
+## Application Screenshots
 
-<PLACEHOLDER: Add dashboard screenshot after starting the application locally or in a shared browser.>
+The following screenshots were captured from the running HookGuard application in a browser at `http://127.0.0.1:5173` using real MongoDB-backed test data. The data shown includes test endpoint names and test event/delivery records; no password, JWT, database credential, or secret is displayed.
 
-<PLACEHOLDER: Add endpoint management screenshot.>
+### Authentication
 
-<PLACEHOLDER: Add event creation screenshot.>
+#### Login
 
-<PLACEHOLDER: Add delivery history/detail screenshot.>
+![HookGuard login page](docs/screenshots/login.png)
 
-<PLACEHOLDER: Add deployed demo URL when a public demo is available.>
+The login page provides email and password authentication and redirects the user into the protected workspace after a successful login.
 
-No screenshots or live demo URL are currently stored in the repository.
+#### Registration
+
+![HookGuard registration page](docs/screenshots/register.png)
+
+The registration page collects a name, work email, and password before creating a HookGuard account.
+
+### Dashboard
+
+#### Workspace Overview
+
+![HookGuard dashboard](docs/screenshots/dashboard.png)
+
+The dashboard displays real endpoint, event, successful delivery, failed delivery, pending delivery, and retry-scheduled totals. It also shows recent delivery activity and quick navigation actions.
+
+### Webhook Management
+
+#### Endpoint List
+
+![HookGuard webhook endpoints](docs/screenshots/webhook-endpoints.png)
+
+The endpoint page lists registered webhook destinations, enabled state, creation time, and available edit, disable, and delete actions.
+
+#### Create Endpoint
+
+![HookGuard endpoint form](docs/screenshots/endpoint-form.png)
+
+The endpoint form collects an endpoint name and HTTP/HTTPS destination URL and shows the existing SSRF validation guidance.
+
+#### Edit Endpoint
+
+![HookGuard endpoint edit form](docs/screenshots/endpoint-edit.png)
+
+The edit form loads the existing endpoint name, destination URL, and enabled state so a user can update or disable the endpoint.
+
+### Event Management
+
+#### Event List
+
+![HookGuard events](docs/screenshots/events.png)
+
+The event page lists created events with event type, endpoint, status, and creation time.
+
+#### Create Event
+
+![HookGuard event form](docs/screenshots/event-form.png)
+
+The event form supports selecting an enabled endpoint, choosing a supported event type, and entering a JSON object payload.
+
+### Delivery Monitoring
+
+#### Delivery History
+
+![HookGuard delivery monitoring](docs/screenshots/delivery-monitoring.png)
+
+The delivery monitoring page provides paginated history, status and endpoint filters, HTTP response codes, duration, attempt count, and creation timestamps.
+
+#### Delivery Detail
+
+![HookGuard delivery detail](docs/screenshots/delivery-history.png)
+
+The delivery detail page shows the final status, HTTP 500 response, five recorded attempts, error information, event and endpoint links, and timestamps.
 
 ---
 
